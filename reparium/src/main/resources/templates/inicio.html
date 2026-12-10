@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inicio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" th:href="@{/css/base.css}" />
+  <link rel="stylesheet" th:href="@{/css/inicio.css}" />
+  <script th:src="@{/js/buscador.js}" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <p class="brand-name">
+        <img class="brand-logo" th:src="@{/img/logo.png}" alt="REPARIUM" />
+      </p>
+      <span class="brand-sub">Device tracking &amp; repair system</span>
+    </div>
+    <span class="topbar-tag">Control de taller &amp; diagnóstico</span>
+  </header>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>Tu equipo, paso a paso.</h1>
+      <p>
+        Mira en qué etapa está tu reparación sin llamar ni pasar por el taller.
+      </p>
+
+      <div class="actions">
+        <a class="btn btn-primary" href="#consulta"
+          >¿Tienes un código de seguimiento?</a
+        >
+        <a class="btn btn-secondary" href="#login">¿Tienes usuario?</a>
+      </div>
+    </div>
+
+    <div class="side">
+      <ol class="steps">
+        <li>
+          <strong>Dejas tu equipo</strong>Te damos una etiqueta con un código.
+        </li>
+        <li>
+          <strong>Lo reparamos</strong>Actualizamos la etapa cada vez que
+          avanza.
+        </li>
+        <li>
+          <strong>Lo consultas</strong>Con el código ves el estado desde donde
+          estés.
+        </li>
+      </ol>
+
+      <section class="panel" id="consulta" th:classappend="${consultaActiva} ? ' panel-open'">
+        <p class="panel-label">Consulta de equipo</p>
+        <form th:action="@{/seguimiento}" method="get">
+          <label for="codigo">Código de seguimiento</label>
+          <input
+            id="codigo"
+            name="codigo"
+            type="text"
+            placeholder="REP-0000"
+            autocomplete="off"
+            data-codigo
+            th:value="${codigo}"
+            required
+          />
+          <button class="btn btn-primary" type="submit">
+            Consultar estado
+          </button>
+        </form>
+
+        <div class="tracking-result" th:if="${orden != null or errorConsulta != null}">
+          <p class="alert alert-error" role="alert" th:if="${errorConsulta != null}" th:text="${errorConsulta}"></p>
+          <th:block th:if="${orden != null}">
+            <p class="alert tracking-status" role="status"
+               th:text="|Estado: ${orden.estadoEtiqueta != null ? orden.estadoEtiqueta : orden.estadoOrden}|"></p>
+            <dl class="tracking-meta">
+              <dt>Código</dt>
+              <dd th:text="${orden.codigoSeguimiento}"></dd>
+              <dt>Dispositivo</dt>
+              <dd th:text="${orden.dispositivo}"></dd>
+              <dt th:if="${orden.estadoDescripcion != null}">Detalle</dt>
+              <dd th:if="${orden.estadoDescripcion != null}" th:text="${orden.estadoDescripcion}"></dd>
+            </dl>
+          </th:block>
+        </div>
+
+        <a class="panel-close" th:href="@{/}">← Volver</a>
+      </section>
+
+      <section class="panel" id="login">
+        <p class="panel-label">Acceso técnico</p>
+
+        <p class="alert alert-error" role="alert" th:if="${param.error}">
+          Usuario o contraseña incorrectos.
+        </p>
+        <p class="alert" role="status" th:if="${param.logout}">
+          Cerraste sesión.
+        </p>
+
+        <form th:action="@{/login}" method="post">
+          <label for="username">Usuario</label>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            required
+          />
+          <label for="password">Contraseña</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+          />
+          <button class="btn btn-primary" type="submit">Entrar al panel</button>
+        </form>
+        <a class="panel-close" href="#">← Volver</a>
+      </section>
+    </div>
+  </section>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>Panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/panel.css}">
+    <script th:src="@{/js/panel.js}" defer></script>
+</head>
+<body>
+    <header class="topbar topbar-panel">
+        <div class="topbar-row">
+            <span class="topbar-tag" th:text="${usuario}">usuario</span>
+            <p class="brand-name">
+                <img class="brand-logo" th:src="@{/img/logo.png}" alt="REPARIUM">
+            </p>
+            <form class="topbar-logout" th:action="@{/logout}" method="post">
+                <button class="btn btn-secondary btn-sm" type="submit">Cerrar sesión</button>
+            </form>
+        </div>
+        <div class="actions dash-actions">
+            <button class="btn" type="button" data-toggle-panel="panel-cliente" aria-expanded="false" aria-controls="panel-cliente">
+                <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M4 20a8 8 0 0 1 16 0"/>
+                </svg>
+                Nuevo cliente
+            </button>
+            <button class="btn" type="button" data-toggle-panel="panel-tecnico" aria-expanded="false" aria-controls="panel-tecnico">
+                <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                </svg>
+                Nuevo técnico
+            </button>
+            <button class="btn" type="button" data-toggle-panel="panel-orden" aria-expanded="false" aria-controls="panel-orden">
+                <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="5" y="3" width="14" height="18" rx="2"/>
+                    <path d="M9 8h6M9 12h6M9 16h4"/>
+                </svg>
+                Nueva orden
+            </button>
+        </div>
+    </header>
+
+<main class="dash">
+    <p class="alert" id="msg" role="status" hidden></p>
+
+    <section class="panel" id="panel-cliente" hidden>
+        <p class="panel-label">Nuevo cliente</p>
+        <form id="form-cliente">
+            <label for="c-nombre">Nombre</label>
+            <input id="c-nombre" name="nombre" type="text" required>
+            <label for="c-telefono">Teléfono</label>
+            <input id="c-telefono" name="telefono" type="tel">
+            <button class="btn btn-primary" type="submit">Guardar cliente</button>
+        </form>
+        <button class="panel-close panel-close-btn" type="button" data-close-panel="panel-cliente">← Cerrar</button>
+    </section>
+
+    <section class="panel" id="panel-tecnico" hidden>
+        <p class="panel-label">Nuevo técnico</p>
+        <form id="form-tecnico">
+            <label for="t-nombre">Nombre</label>
+            <input id="t-nombre" name="nombre" type="text" required>
+            <label for="t-especialidad">Especialidad</label>
+            <input id="t-especialidad" name="especialidad" type="text">
+            <button class="btn btn-primary" type="submit">Guardar técnico</button>
+        </form>
+        <button class="panel-close panel-close-btn" type="button" data-close-panel="panel-tecnico">← Cerrar</button>
+    </section>
+
+    <section class="panel" id="panel-orden" hidden>
+        <p class="panel-label">Nueva orden de trabajo</p>
+        <form id="form-orden">
+            <label for="o-cliente">Cliente</label>
+            <select id="o-cliente" name="clienteId" required></select>
+            <label for="o-tecnico">Técnico</label>
+            <select id="o-tecnico" name="tecnicoId"></select>
+            <label for="o-dispositivo">Dispositivo</label>
+            <input id="o-dispositivo" name="dispositivo" type="text" required>
+            <label for="o-problema">Problema reportado</label>
+            <input id="o-problema" name="problemaReportado" type="text" required>
+            <button class="btn btn-primary" type="submit">Crear orden</button>
+        </form>
+        <button class="panel-close panel-close-btn" type="button" data-close-panel="panel-orden">← Cerrar</button>
+    </section>
+
+    <section class="panel panel-open panel-wide">
+        <p class="panel-label">Órdenes</p>
+        <table class="orders">
+            <thead><tr><th>ID</th><th>Código</th><th>Estado</th><th>Observaciones</th><th></th></tr></thead>
+            <tbody id="ordenes"></tbody>
+        </table>
+    </section>
+</main>
+
+<dialog class="panel modal-card" id="modal-cliente" aria-labelledby="modal-cliente-titulo">
+    <p class="panel-label" id="modal-cliente-titulo">Detalle del equipo</p>
+    <dl class="tracking-meta">
+        <dt>Código</dt>
+        <dd id="modal-codigo"></dd>
+        <dt>Cliente</dt>
+        <dd id="modal-nombre-cliente"></dd>
+        <dt>Dispositivo</dt>
+        <dd id="modal-dispositivo"></dd>
+        <dt>Teléfono</dt>
+        <dd id="modal-telefono"></dd>
+    </dl>
+    <button class="panel-close panel-close-btn" type="button" id="cerrar-modal-cliente">← Cerrar</button>
+</dialog>
+</body>
+</html>
