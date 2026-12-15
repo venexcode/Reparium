@@ -13,4 +13,8 @@ public interface IOrdenTrabajoRepository extends JpaRepository<OrdenTrabajo, Lon
     Optional<OrdenTrabajo> findByCodigoSeguimiento(String codigoSeguimiento);
 
     List<OrdenTrabajo> findByEstadoOrden(EstadoOrden estadoOrden);
+
+    boolean existsByClienteId(Long clienteId);
+
+    boolean existsByTecnicoId(Long tecnicoId);
 }

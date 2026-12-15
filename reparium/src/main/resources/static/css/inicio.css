@@ -87,6 +87,63 @@
 .hero:has(.panel-open) .steps { display: none; }
 .hero:has(.panel:target) .panel-open:not(:target) { display: none; }
 
+.input-password-wrap {
+    position: relative;
+    margin-bottom: 1rem;
+}
+
+.input-password-wrap input {
+    margin-bottom: 0;
+    padding-right: 4.75rem;
+}
+
+.toggle-pass {
+    position: absolute;
+    right: 0.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: 0;
+    padding: 0.25rem 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    cursor: pointer;
+}
+
+.toggle-pass:hover { color: var(--accent); }
+
+.tracking-progress {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.4rem;
+    margin: 0.85rem 0 1rem;
+}
+
+.progress-step {
+    padding-top: 0.45rem;
+    border-top: 3px solid rgba(0, 0, 0, 0.16);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-align: center;
+}
+
+.progress-step.is-done {
+    border-top-color: var(--accent);
+    color: var(--ink);
+}
+
+.progress-step.is-current {
+    border-top-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+}
+
 @media (max-width: 800px) {
     .hero { grid-template-columns: 1fr; gap: 3rem; }
     .side { max-width: none; justify-self: stretch; }

@@ -76,12 +76,29 @@
 
         <div class="tracking-result" th:if="${orden != null or errorConsulta != null}">
           <p class="alert alert-error" role="alert" th:if="${errorConsulta != null}" th:text="${errorConsulta}"></p>
-          <th:block th:if="${orden != null}">
-            <p class="alert tracking-status" role="status"
+          <th:block th:if="${orden != null}" th:with="st=${orden.estadoOrden.name()}">
+            <p class="alert tracking-status"
+               th:classappend="${st == 'CANCELADO'} ? ' alert-error'"
+               role="status"
                th:text="|Estado: ${orden.estadoEtiqueta != null ? orden.estadoEtiqueta : orden.estadoOrden}|"></p>
+
+            <div class="tracking-progress" th:if="${st != 'CANCELADO'}" aria-label="Progreso de reparación">
+              <span class="progress-step"
+                    th:classappend="${st == 'RECIBIDO'} ? ' is-current' : ' is-done'">Recibido</span>
+              <span class="progress-step"
+                    th:classappend="${st == 'EN_DIAGNOSTICO'} ? ' is-current' : (${st == 'EN_REPARACION' or st == 'LISTO_PARA_RETIRAR' or st == 'ENTREGADO'} ? ' is-done')">Diagnóstico</span>
+              <span class="progress-step"
+                    th:classappend="${st == 'EN_REPARACION'} ? ' is-current' : (${st == 'LISTO_PARA_RETIRAR' or st == 'ENTREGADO'} ? ' is-done')">Reparación</span>
+              <span class="progress-step"
+                    th:classappend="${st == 'LISTO_PARA_RETIRAR' or st == 'ENTREGADO'} ? (${st == 'ENTREGADO'} ? ' is-done' : ' is-current')">Listo</span>
+            </div>
+
             <dl class="tracking-meta">
               <dt>Código</dt>
-              <dd th:text="${orden.codigoSeguimiento}"></dd>
+              <dd>
+                <span th:text="${orden.codigoSeguimiento}"></span>
+                <button type="button" class="btn-copy-inline" th:attr="data-copy=${orden.codigoSeguimiento}">Copiar</button>
+              </dd>
               <dt>Dispositivo</dt>
               <dd th:text="${orden.dispositivo}"></dd>
               <dt th:if="${orden.estadoDescripcion != null}">Detalle</dt>
@@ -113,13 +130,18 @@
             required
           />
           <label for="password">Contraseña</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autocomplete="current-password"
-            required
-          />
+          <div class="input-password-wrap">
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" class="toggle-pass" data-toggle-pass="password" aria-label="Mostrar contraseña">
+              Ver
+            </button>
+          </div>
           <button class="btn btn-primary" type="submit">Entrar al panel</button>
         </form>
         <a class="panel-close" href="#">← Volver</a>

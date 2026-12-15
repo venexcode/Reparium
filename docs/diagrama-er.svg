@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 680" width="1120" height="680" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(0,0,0,0.08)" stroke-width="1"/>
+    </pattern>
+    <filter id="shadow" x="-5%" y="-5%" width="112%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="rgba(0,0,0,0.16)"/>
+    </filter>
+  </defs>
+
+  <rect width="1120" height="680" fill="#d6d6d6"/>
+  <rect width="1120" height="680" fill="url(#grid)"/>
+
+  <text x="48" y="54" font-size="26" font-weight="800" fill="#26261f" letter-spacing="1">REPARIUM — DIAGRAMA ENTIDAD-RELACIÓN</text>
+  <text x="48" y="78" font-size="13" font-family="Consolas, monospace" fill="#55554c">MODELO DE DATOS JPA / H2 (clientes, tecnicos, ordenes_trabajo, historial_estados)</text>
+
+  <!-- Relaciones -->
+  <!-- clientes -> ordenes_trabajo (1 a N) -->
+  <path d="M 330 190 L 420 190 L 420 265 L 460 265" fill="none" stroke="#3a3a34" stroke-width="2.2"/>
+  <line x1="342" y1="180" x2="342" y2="200" stroke="#3a3a34" stroke-width="2.2"/>
+  <line x1="350" y1="180" x2="350" y2="200" stroke="#3a3a34" stroke-width="2.2"/>
+  <circle cx="438" cy="265" r="5" fill="#fbfbf8" stroke="#3a3a34" stroke-width="2"/>
+  <path d="M 460 265 L 444 256 M 460 265 L 444 274" fill="none" stroke="#3a3a34" stroke-width="2.2"/>
+  <rect x="355" y="212" width="60" height="22" rx="4" fill="#fbfbf8" stroke="#3a3a34" stroke-width="1"/>
+  <text x="385" y="227" font-size="11" font-family="Consolas, monospace" font-weight="700" fill="#006587" text-anchor="middle">1 : N</text>
+
+  <!-- tecnicos -> ordenes_trabajo (0..1 a N) -->
+  <path d="M 330 485 L 420 485 L 420 355 L 460 355" fill="none" stroke="#3a3a34" stroke-width="2.2"/>
+  <line x1="342" y1="475" x2="342" y2="495" stroke="#3a3a34" stroke-width="2.2"/>
+  <circle cx="355" cy="485" r="5" fill="#fbfbf8" stroke="#3a3a34" stroke-width="2"/>
+  <circle cx="438" cy="355" r="5" fill="#fbfbf8" stroke="#3a3a34" stroke-width="2"/>
+  <path d="M 460 355 L 444 346 M 460 355 L 444 364" fill="none" stroke="#3a3a34" stroke-width="2.2"/>
+  <rect x="348" y="408" width="74" height="22" rx="4" fill="#fbfbf8" stroke="#3a3a34" stroke-width="1"/>
+  <text x="385" y="423" font-size="11" font-family="Consolas, monospace" font-weight="700" fill="#006587" text-anchor="middle">0..1 : N</text>
+
+  <!-- ordenes_trabajo -> historial_estados (1 a N) -->
+  <path d="M 750 315 L 820 315" fill="none" stroke="#3a3a34" stroke-width="2.2"/>
+  <line x1="762" y1="305" x2="762" y2="325" stroke="#3a3a34" stroke-width="2.2"/>
+  <line x1="770" y1="305" x2="770" y2="325" stroke="#3a3a34" stroke-width="2.2"/>
+  <path d="M 820 315 L 804 306 M 820 315 L 804 324" fill="none" stroke="#3a3a34" stroke-width="2.2"/>
+  <line x1="802" y1="305" x2="802" y2="325" stroke="#3a3a34" stroke-width="2"/>
+  <rect x="762" y="280" width="46" height="22" rx="4" fill="#fbfbf8" stroke="#3a3a34" stroke-width="1"/>
+  <text x="785" y="295" font-size="11" font-family="Consolas, monospace" font-weight="700" fill="#006587" text-anchor="middle">1 : N</text>
+
+  <!-- Entidad: clientes -->
+  <g filter="url(#shadow)">
+    <rect x="50" y="115" width="280" height="170" rx="6" fill="#fbfbf8" stroke="#3a3a34" stroke-width="2"/>
+    <rect x="50" y="115" width="280" height="38" rx="6" fill="#006587"/>
+    <rect x="50" y="143" width="280" height="10" fill="#006587"/>
+    <text x="66" y="140" font-size="14" font-family="Consolas, monospace" font-weight="700" fill="#ffffff">clientes</text>
+    <text x="66" y="176" font-size="12" font-family="Consolas, monospace" fill="#26261f"><tspan fill="#006587" font-weight="700">PK</tspan>  id : BIGINT</text>
+    <line x1="62" y1="188" x2="318" y2="188" stroke="rgba(0,0,0,0.12)" stroke-dasharray="4 3"/>
+    <text x="66" y="208" font-size="12" font-family="Consolas, monospace" fill="#26261f">    nombre : VARCHAR(255)</text>
+    <text x="66" y="232" font-size="12" font-family="Consolas, monospace" fill="#26261f">    telefono : VARCHAR(255)</text>
+    <text x="66" y="256" font-size="12" font-family="Consolas, monospace" fill="#26261f">    email : VARCHAR(255)</text>
+  </g>
+
+  <!-- Entidad: tecnicos -->
+  <g filter="url(#shadow)">
+    <rect x="50" y="405" width="280" height="150" rx="6" fill="#fbfbf8" stroke="#3a3a34" stroke-width="2"/>
+    <rect x="50" y="405" width="280" height="38" rx="6" fill="#006587"/>
+    <rect x="50" y="433" width="280" height="10" fill="#006587"/>
+    <text x="66" y="430" font-size="14" font-family="Consolas, monospace" font-weight="700" fill="#ffffff">tecnicos</text>
+    <text x="66" y="466" font-size="12" font-family="Consolas, monospace" fill="#26261f"><tspan fill="#006587" font-weight="700">PK</tspan>  id : BIGINT</text>
+    <line x1="62" y1="478" x2="318" y2="478" stroke="rgba(0,0,0,0.12)" stroke-dasharray="4 3"/>
+    <text x="66" y="498" font-size="12" font-family="Consolas, monospace" fill="#26261f">    nombre : VARCHAR(255) *</text>
+    <text x="66" y="522" font-size="12" font-family="Consolas, monospace" fill="#26261f">    especialidad : VARCHAR(255)</text>
+  </g>
+
+  <!-- Entidad: ordenes_trabajo -->
+  <g filter="url(#shadow)">
+    <rect x="460" y="150" width="290" height="310" rx="6" fill="#fbfbf8" stroke="#3a3a34" stroke-width="2"/>
+    <rect x="460" y="150" width="290" height="38" rx="6" fill="#26261f"/>
+    <rect x="460" y="178" width="290" height="10" fill="#26261f"/>
+    <text x="476" y="175" font-size="14" font-family="Consolas, monospace" font-weight="700" fill="#ffffff">ordenes_trabajo</text>
+    <text x="476" y="211" font-size="12" font-family="Consolas, monospace" fill="#26261f"><tspan fill="#006587" font-weight="700">PK</tspan>  id : BIGINT</text>
+    <text x="476" y="235" font-size="12" font-family="Consolas, monospace" fill="#26261f"><tspan fill="#006587" font-weight="700">UK</tspan>  codigo_seguimiento : VARCHAR(10) *</text>
+    <text x="476" y="259" font-size="12" font-family="Consolas, monospace" fill="#26261f"><tspan fill="#a8322a" font-weight="700">FK</tspan>  cliente_id : BIGINT *</text>
+    <text x="476" y="283" font-size="12" font-family="Consolas, monospace" fill="#26261f"><tspan fill="#a8322a" font-weight="700">FK</tspan>  tecnico_id : BIGINT</text>
+    <line x1="472" y1="295" x2="738" y2="295" stroke="rgba(0,0,0,0.12)" stroke-dasharray="4 3"/>
+    <text x="476" y="315" font-size="12" font-family="Consolas, monospace" fill="#26261f">    estado : VARCHAR(30) *</text>
+    <text x="476" y="339" font-size="12" font-family="Consolas, monospace" fill="#26261f">    dispositivo : VARCHAR(255)</text>
+    <text x="476" y="363" font-size="12" font-family="Consolas, monospace" fill="#26261f">    problema_reportado : VARCHAR(255)</text>
+    <text x="476" y="387" font-size="12" font-family="Consolas, monospace" fill="#26261f">    fecha_creacion : TIMESTAMP</text>
+    <text x="476" y="411" font-size="12" font-family="Consolas, monospace" fill="#26261f">    fecha_ultima_actualizacion : TIMESTAMP</text>
+  </g>
+
+  <!-- Entidad: historial_estados -->
+  <g filter="url(#shadow)">
+    <rect x="820" y="195" width="260" height="235" rx="6" fill="#fbfbf8" stroke="#3a3a34" stroke-width="2"/>
+    <rect x="820" y="195" width="260" height="38" rx="6" fill="#006587"/>
+    <rect x="820" y="223" width="260" height="10" fill="#006587"/>
+    <text x="836" y="220" font-size="14" font-family="Consolas, monospace" font-weight="700" fill="#ffffff">historial_estados</text>
+    <text x="836" y="256" font-size="12" font-family="Consolas, monospace" fill="#26261f"><tspan fill="#006587" font-weight="700">PK</tspan>  id : BIGINT</text>
+    <text x="836" y="280" font-size="12" font-family="Consolas, monospace" fill="#26261f"><tspan fill="#a8322a" font-weight="700">FK</tspan>  orden_trabajo_id : BIGINT *</text>
+    <line x1="832" y1="292" x2="1068" y2="292" stroke="rgba(0,0,0,0.12)" stroke-dasharray="4 3"/>
+    <text x="836" y="312" font-size="12" font-family="Consolas, monospace" fill="#26261f">    estado_anterior : VARCHAR</text>
+    <text x="836" y="336" font-size="12" font-family="Consolas, monospace" fill="#26261f">    estado_nuevo : VARCHAR *</text>
+    <text x="836" y="360" font-size="12" font-family="Consolas, monospace" fill="#26261f">    observaciones : VARCHAR(255)</text>
+    <text x="836" y="384" font-size="12" font-family="Consolas, monospace" fill="#26261f">    fecha_cambio : TIMESTAMP *</text>
+  </g>
+
+  <!-- Leyenda -->
+  <rect x="460" y="510" width="620" height="86" rx="6" fill="#fbfbf8" stroke="#3a3a34" stroke-width="1.5"/>
+  <text x="478" y="535" font-size="12" font-family="Consolas, monospace" font-weight="700" fill="#26261f">LEYENDA Y ENUM EstadoOrden</text>
+  <text x="478" y="557" font-size="11.5" font-family="Consolas, monospace" fill="#55554c">PK: Clave Primaria  |  FK: Clave Foránea  |  UK: Único  |  *: NOT NULL</text>
+  <text x="478" y="579" font-size="11.5" font-family="Consolas, monospace" fill="#006587">EstadoOrden: RECIBIDO · EN_DIAGNOSTICO · EN_REPARACION · LISTO_PARA_RETIRAR · ENTREGADO · CANCELADO</text>
+</svg>

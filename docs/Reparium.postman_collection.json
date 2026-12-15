@@ -1,0 +1,865 @@
+{
+  "info": {
+    "_postman_id": "a7f2b9d1-4c8e-4e6a-9c31-2f8d4e10b712",
+    "name": "Reparium - API REST Pruebas Postman",
+    "description": "Colección Postman para probar todos los endpoints unificados en ApiPruebasController (/api/pruebas/**): resumen, clientes, técnicos, órdenes, búsqueda por código de seguimiento, filtro por estado, historial de observaciones, validaciones (400/404/409) y eliminación.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080", "type": "string" },
+    { "key": "clienteId", "value": "", "type": "string" },
+    { "key": "tecnicoId", "value": "", "type": "string" },
+    { "key": "ordenId", "value": "", "type": "string" },
+    { "key": "ordenEntregadaId", "value": "", "type": "string" },
+    { "key": "ordenCanceladaId", "value": "", "type": "string" },
+    { "key": "codigoSeguimiento", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "01 - Resumen y Estados",
+      "item": [
+        {
+          "name": "01.1 GET /api/pruebas/resumen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Incluye contadores y 6 estados posibles', () => {",
+                  "  pm.expect(json.totalClientes).to.be.a('number');",
+                  "  pm.expect(json.totalTecnicos).to.be.a('number');",
+                  "  pm.expect(json.totalOrdenes).to.be.a('number');",
+                  "  pm.expect(json.estados).to.have.lengthOf(6);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pruebas/resumen"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Clientes",
+      "item": [
+        {
+          "name": "02.1 POST /api/pruebas/clientes (nombre vacío -> 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('Informa nombre obligatorio', () => pm.expect(pm.response.json().error).to.include('nombre'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"   \",\n  \"telefono\": \"1155551234\",\n  \"email\": \"sin.nombre@example.com\"\n}"
+            },
+            "url": "{{baseUrl}}/api/pruebas/clientes"
+          }
+        },
+        {
+          "name": "02.2 POST /api/pruebas/clientes (crear cliente)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Devuelve cliente creado con ID', () => {",
+                  "  pm.expect(json.id).to.be.a('number');",
+                  "  pm.expect(json.nombre).to.eql('Laura Gómez');",
+                  "});",
+                  "pm.collectionVariables.set('clienteId', String(json.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Laura Gómez\",\n  \"telefono\": \"1155551234\",\n  \"email\": \"laura@example.com\"\n}"
+            },
+            "url": "{{baseUrl}}/api/pruebas/clientes"
+          }
+        },
+        {
+          "name": "02.3 GET /api/pruebas/clientes (listar todos)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "const id = Number(pm.collectionVariables.get('clienteId'));",
+                  "pm.test('Incluye al cliente creado', () => pm.expect(lista.some(c => c.id === id)).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pruebas/clientes"
+          }
+        },
+        {
+          "name": "02.4 GET /api/pruebas/clientes/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Coincide ID', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('clienteId'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pruebas/clientes/{{clienteId}}"
+          }
+        },
+        {
+          "name": "02.5 GET /api/pruebas/clientes/999999 (no existe -> 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pruebas/clientes/999999"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Técnicos",
+      "item": [
+        {
+          "name": "03.1 POST /api/pruebas/tecnicos (nombre vacío -> 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('Informa nombre obligatorio', () => pm.expect(pm.response.json().error).to.include('nombre'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"\",\n  \"especialidad\": \"Microsoldadura\"\n}"
+            },
+            "url": "{{baseUrl}}/api/pruebas/tecnicos"
+          }
+        },
+        {
+          "name": "03.2 POST /api/pruebas/tecnicos (crear técnico)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Devuelve técnico creado con ID', () => {",
+                  "  pm.expect(json.id).to.be.a('number');",
+                  "  pm.expect(json.nombre).to.eql('Carlos Pérez');",
+                  "});",
+                  "pm.collectionVariables.set('tecnicoId', String(json.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Carlos Pérez\",\n  \"especialidad\": \"Microsoldadura\"\n}"
+            },
+            "url": "{{baseUrl}}/api/pruebas/tecnicos"
+          }
+        },
+        {
+          "name": "03.3 GET /api/pruebas/tecnicos (listar todos)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "const id = Number(pm.collectionVariables.get('tecnicoId'));",
+                  "pm.test('Incluye al técnico creado', () => pm.expect(lista.some(t => t.id === id)).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pruebas/tecnicos"
+          }
+        },
+        {
+          "name": "03.4 GET /api/pruebas/tecnicos/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Coincide ID', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('tecnicoId'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pruebas/tecnicos/{{tecnicoId}}"
+          }
+        },
+        {
+          "name": "03.5 GET /api/pruebas/tecnicos/999999 (no existe -> 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pruebas/tecnicos/999999"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Órdenes de Trabajo (CRUD y Seguimiento)",
+      "item": [
+        {
+          "name": "04.1 POST /api/pruebas/ordenes (crear orden con técnico)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Orden inicializada en RECIBIDO con código XXXX-XXXX', () => {",
+                  "  pm.expect(json.id).to.be.a('number');",
+                  "  pm.expect(json.estadoOrden).to.eql('RECIBIDO');",
+                  "  pm.expect(json.codigoSeguimiento).to.match(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/);",
+                  "  pm.expect(json.historial).to.have.lengthOf(1);",
+                  "});",
+                  "pm.collectionVariables.set('ordenId', String(json.id));",
+                  "pm.collectionVariables.set('codigoSeguimiento', json.codigoSeguimiento);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dispositivo\": \"iPhone 13\",\n  \"problemaReportado\": \"Pantalla astillada y falla táctil\",\n  \"clienteId\": {{clienteId}},\n  \"tecnicoId\": {{tecnicoId}}\n}"
+            },
+            "url": "{{baseUrl}}/api/pruebas/ordenes"
+          }
+        },
+        {
+          "name": "04.2 GET /api/pruebas/ordenes (listar todas)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "const id = Number(pm.collectionVariables.get('ordenId'));",
+                  "pm.test('Incluye la orden creada', () => pm.expect(lista.some(o => o.id === id)).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pruebas/ordenes"
+          }
+        },
+        {
+          "name": "04.3 GET /api/pruebas/ordenes/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Coincide ID y datos de cliente/técnico', () => {",
+                  "  pm.expect(json.id).to.eql(Number(pm.collectionVariables.get('ordenId')));",
+                  "  pm.expect(json.clienteNombre).to.eql('Laura Gómez');",
+                  "  pm.expect(json.tecnicoNombre).to.eql('Carlos Pérez');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pruebas/ordenes/{{ordenId}}"
+          }
+        },
+        {
+          "name": "04.4 GET /api/pruebas/ordenes/seguimiento/{codigo}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Encuentra orden por código de seguimiento', () => {",
+                  "  pm.expect(json.codigoSeguimiento).to.eql(pm.collectionVariables.get('codigoSeguimiento'));",
+                  "  pm.expect(json.estadoOrden).to.eql('RECIBIDO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pruebas/ordenes/seguimiento/{{codigoSeguimiento}}"
+          }
+        },
+        {
+          "name": "04.5 GET /api/pruebas/ordenes/estado/RECIBIDO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "pm.test('Todas las órdenes filtradas están en RECIBIDO', () => {",
+                  "  pm.expect(lista.length).to.be.above(0);",
+                  "  pm.expect(lista.every(o => o.estadoOrden === 'RECIBIDO')).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pruebas/ordenes/estado/RECIBIDO"
+          }
+        },
+        {
+          "name": "04.6 PUT /api/pruebas/ordenes/{id} (pasar a EN_DIAGNOSTICO con observación)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Cambia a EN_DIAGNOSTICO y guarda observación', () => {",
+                  "  pm.expect(json.estadoOrden).to.eql('EN_DIAGNOSTICO');",
+                  "  pm.expect(json.historial[0].observaciones).to.eql('Revisión inicial de módulo');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nuevoEstado\": \"EN_DIAGNOSTICO\",\n  \"observaciones\": \"Revisión inicial de módulo\"\n}"
+            },
+            "url": "{{baseUrl}}/api/pruebas/ordenes/{{ordenId}}"
+          }
+        },
+        {
+          "name": "04.7 PUT /api/pruebas/ordenes/{id} (agregar observación sin cambiar estado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Mantiene estado y agrega observación al historial', () => {",
+                  "  pm.expect(json.estadoOrden).to.eql('EN_DIAGNOSTICO');",
+                  "  pm.expect(json.historial[0].observaciones).to.eql('Presupuesto aprobado por el cliente');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nuevoEstado\": null,\n  \"observaciones\": \"Presupuesto aprobado por el cliente\"\n}"
+            },
+            "url": "{{baseUrl}}/api/pruebas/ordenes/{{ordenId}}"
+          }
+        },
+        {
+          "name": "04.8 PUT /api/pruebas/ordenes/{id} (pasar a EN_REPARACION y editar dispositivo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Actualiza dispositivo y pasa a EN_REPARACION', () => {",
+                  "  pm.expect(json.dispositivo).to.eql('iPhone 13 Pro');",
+                  "  pm.expect(json.estadoOrden).to.eql('EN_REPARACION');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dispositivo\": \"iPhone 13 Pro\",\n  \"nuevoEstado\": \"EN_REPARACION\",\n  \"observaciones\": \"Cambio de módulo OLED\"\n}"
+            },
+            "url": "{{baseUrl}}/api/pruebas/ordenes/{{ordenId}}"
+          }
+        },
+        {
+          "name": "04.9 DELETE /api/pruebas/ordenes/{id} (eliminar orden)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204 No Content', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/pruebas/ordenes/{{ordenId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Validaciones, Errores y Reglas de Negocio",
+      "item": [
+        {
+          "name": "05.1 POST /api/pruebas/ordenes (dispositivo vacío -> 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('Informa dispositivo obligatorio', () => pm.expect(pm.response.json().error).to.include('dispositivo'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dispositivo\": \"\",\n  \"problemaReportado\": \"No enciende\",\n  \"clienteId\": {{clienteId}}\n}"
+            },
+            "url": "{{baseUrl}}/api/pruebas/ordenes"
+          }
+        },
+        {
+          "name": "05.2 POST /api/pruebas/ordenes (problema vacío -> 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('Informa problema obligatorio', () => pm.expect(pm.response.json().error).to.include('problema'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dispositivo\": \"Samsung Galaxy S23\",\n  \"problemaReportado\": \"   \",\n  \"clienteId\": {{clienteId}}\n}"
+            },
+            "url": "{{baseUrl}}/api/pruebas/ordenes"
+          }
+        },
+        {
+          "name": "05.3 POST /api/pruebas/ordenes (cliente inexistente -> 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('Informa cliente no encontrado', () => pm.expect(pm.response.json().error).to.include('Cliente no encontrado'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dispositivo\": \"Samsung Galaxy S23\",\n  \"problemaReportado\": \"No carga\",\n  \"clienteId\": 999999\n}"
+            },
+            "url": "{{baseUrl}}/api/pruebas/ordenes"
+          }
+        },
+        {
+          "name": "05.4 GET /api/pruebas/ordenes/estado/INVALIDO (enum inválido -> 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pruebas/ordenes/estado/INVALIDO"
+          }
+        },
+        {
+          "name": "05.5 GET /api/pruebas/ordenes/999999 (inexistente -> 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pruebas/ordenes/999999"
+          }
+        },
+        {
+          "name": "05.6 GET /api/pruebas/ordenes/seguimiento/XXXX-0000 (inexistente -> 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pruebas/ordenes/seguimiento/XXXX-0000"
+          }
+        },
+        {
+          "name": "05.7 DELETE /api/pruebas/ordenes/999999 (inexistente -> 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/pruebas/ordenes/999999"
+          }
+        },
+        {
+          "name": "05.8 POST /api/pruebas/ordenes (crear orden sin técnico para probar ENTREGADO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Técnico queda sin asignar', () => pm.expect(json.tecnicoNombre).to.eql('Sin asignar'));",
+                  "pm.collectionVariables.set('ordenEntregadaId', String(json.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dispositivo\": \"Notebook Dell\",\n  \"problemaReportado\": \"Limpieza y pasta térmica\",\n  \"clienteId\": {{clienteId}},\n  \"tecnicoId\": null\n}"
+            },
+            "url": "{{baseUrl}}/api/pruebas/ordenes"
+          }
+        },
+        {
+          "name": "05.9 PUT /api/pruebas/ordenes/{ordenEntregadaId} (mismo estado sin observación -> 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409 Conflict', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nuevoEstado\": \"RECIBIDO\"\n}"
+            },
+            "url": "{{baseUrl}}/api/pruebas/ordenes/{{ordenEntregadaId}}"
+          }
+        },
+        {
+          "name": "05.10 PUT /api/pruebas/ordenes/{ordenEntregadaId} (pasar a ENTREGADO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Estado es ENTREGADO', () => pm.expect(pm.response.json().estadoOrden).to.eql('ENTREGADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nuevoEstado\": \"ENTREGADO\",\n  \"observaciones\": \"Equipo retirado conforme\"\n}"
+            },
+            "url": "{{baseUrl}}/api/pruebas/ordenes/{{ordenEntregadaId}}"
+          }
+        },
+        {
+          "name": "05.11 PUT /api/pruebas/ordenes/{ordenEntregadaId} (modificar entregada -> 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409 Conflict', () => pm.response.to.have.status(409));",
+                  "pm.test('Rechaza modificación en estado ENTREGADO', () => pm.expect(pm.response.json().error).to.include('ENTREGADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nuevoEstado\": \"EN_REPARACION\"\n}"
+            },
+            "url": "{{baseUrl}}/api/pruebas/ordenes/{{ordenEntregadaId}}"
+          }
+        },
+        {
+          "name": "05.12 DELETE /api/pruebas/ordenes/{ordenEntregadaId} (eliminar entregada -> 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409 Conflict', () => pm.response.to.have.status(409));",
+                  "pm.test('Impide eliminar orden entregada', () => pm.expect(pm.response.json().error).to.include('entregada'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/pruebas/ordenes/{{ordenEntregadaId}}"
+          }
+        },
+        {
+          "name": "05.13 POST /api/pruebas/ordenes (crear orden para probar CANCELADO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('ordenCanceladaId', String(pm.response.json().id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dispositivo\": \"Tablet Xiaomi\",\n  \"problemaReportado\": \"Batería inflada\",\n  \"clienteId\": {{clienteId}}\n}"
+            },
+            "url": "{{baseUrl}}/api/pruebas/ordenes"
+          }
+        },
+        {
+          "name": "05.14 PUT /api/pruebas/ordenes/{ordenCanceladaId} (pasar a CANCELADO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Estado es CANCELADO', () => pm.expect(pm.response.json().estadoOrden).to.eql('CANCELADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nuevoEstado\": \"CANCELADO\",\n  \"observaciones\": \"Cliente desistió de la reparación\"\n}"
+            },
+            "url": "{{baseUrl}}/api/pruebas/ordenes/{{ordenCanceladaId}}"
+          }
+        },
+        {
+          "name": "05.15 PUT /api/pruebas/ordenes/{ordenCanceladaId} (modificar cancelada -> 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409 Conflict', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"observaciones\": \"Intento inválido\"\n}"
+            },
+            "url": "{{baseUrl}}/api/pruebas/ordenes/{{ordenCanceladaId}}"
+          }
+        },
+        {
+          "name": "05.16 DELETE /api/pruebas/ordenes/{ordenCanceladaId} (eliminar cancelada -> 204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204 No Content', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/pruebas/ordenes/{{ordenCanceladaId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

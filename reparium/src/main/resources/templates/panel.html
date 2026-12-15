@@ -91,12 +91,48 @@
         <button class="panel-close panel-close-btn" type="button" data-close-panel="panel-orden">← Cerrar</button>
     </section>
 
+    <section class="stats-bar" id="resumen-estados" aria-label="Resumen de órdenes">
+        <button type="button" class="stat-card is-active" data-filter-group="TODOS">
+            <span class="stat-label">Total</span>
+            <strong class="stat-value" id="stat-total">0</strong>
+        </button>
+        <button type="button" class="stat-card" data-filter-group="RECIBIDO">
+            <span class="stat-label">Recibidas</span>
+            <strong class="stat-value" id="stat-recibidas">0</strong>
+        </button>
+        <button type="button" class="stat-card" data-filter-group="PROCESO">
+            <span class="stat-label">En taller</span>
+            <strong class="stat-value" id="stat-proceso">0</strong>
+        </button>
+        <button type="button" class="stat-card" data-filter-group="LISTO">
+            <span class="stat-label">Listas / Entregadas</span>
+            <strong class="stat-value" id="stat-listas">0</strong>
+        </button>
+    </section>
+
     <section class="panel panel-open panel-wide">
-        <p class="panel-label">Órdenes</p>
-        <table class="orders">
-            <thead><tr><th>ID</th><th>Código</th><th>Estado</th><th>Observaciones</th><th></th></tr></thead>
-            <tbody id="ordenes"></tbody>
-        </table>
+        <div class="orders-header">
+            <p class="panel-label">Órdenes <span class="orders-count" id="ordenes-count"></span></p>
+            <div class="orders-toolbar">
+                <input id="filtro-texto" class="orders-search" type="search" placeholder="Buscar por código, dispositivo, cliente o técnico..." aria-label="Buscar órdenes">
+                <select id="filtro-estado" class="orders-filter" aria-label="Filtrar por estado">
+                    <option value="">Todos los estados</option>
+                    <option value="RECIBIDO">Recibido</option>
+                    <option value="EN_DIAGNOSTICO">En diagnóstico</option>
+                    <option value="EN_REPARACION">En reparación</option>
+                    <option value="LISTO_PARA_RETIRAR">Listo para retirar</option>
+                    <option value="ENTREGADO">Entregado</option>
+                    <option value="CANCELADO">Cancelado</option>
+                </select>
+            </div>
+        </div>
+        <div class="orders-table-wrap">
+            <table class="orders">
+                <thead><tr><th>ID</th><th>Código</th><th>Estado</th><th>Observaciones</th><th></th></tr></thead>
+                <tbody id="ordenes"></tbody>
+            </table>
+        </div>
+        <p class="orders-empty" id="ordenes-vacio" hidden>No hay órdenes para mostrar.</p>
     </section>
 </main>
 
@@ -104,14 +140,25 @@
     <p class="panel-label" id="modal-cliente-titulo">Detalle del equipo</p>
     <dl class="tracking-meta">
         <dt>Código</dt>
-        <dd id="modal-codigo"></dd>
+        <dd class="modal-code-row">
+            <span id="modal-codigo"></span>
+            <button type="button" class="btn-copy-inline" id="copiar-codigo-modal">Copiar</button>
+        </dd>
         <dt>Cliente</dt>
         <dd id="modal-nombre-cliente"></dd>
         <dt>Dispositivo</dt>
         <dd id="modal-dispositivo"></dd>
+        <dt>Problema</dt>
+        <dd id="modal-problema"></dd>
         <dt>Teléfono</dt>
         <dd id="modal-telefono"></dd>
+        <dt>Técnico</dt>
+        <dd id="modal-tecnico"></dd>
     </dl>
+    <div class="modal-history">
+        <p class="panel-label modal-history-title">Historial de estados</p>
+        <ul class="history-list" id="modal-historial"></ul>
+    </div>
     <button class="panel-close panel-close-btn" type="button" id="cerrar-modal-cliente">← Cerrar</button>
 </dialog>
 </body>
